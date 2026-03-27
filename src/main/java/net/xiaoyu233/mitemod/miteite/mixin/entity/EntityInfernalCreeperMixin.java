@@ -1,0 +1,55 @@
+package net.xiaoyu233.mitemod.miteite.mixin.entity;
+
+import net.minecraft.*;
+import net.xiaoyu233.mitemod.miteite.item.Items;
+import net.xiaoyu233.mitemod.miteite.util.Configs;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(EntityInfernalCreeper.class)
+public class EntityInfernalCreeperMixin extends EntityCreeper {
+   public EntityInfernalCreeperMixin(World world) {
+      super(world);
+      this.setSize(this.width * getScale(), this.height * getScale());
+   }
+
+   @Overwrite
+   public float getNaturalDefense(DamageSource damage_source) {
+      return super.getNaturalDefense(damage_source) + (damage_source.bypassesMundaneArmor() ? 0F : 2.0F);
+   }
+
+   @Overwrite
+   protected void dropFewItems(boolean recently_hit_by_player, DamageSource damage_source) {
+      if (recently_hit_by_player) {
+         this.dropItem(Items.voucherDestruction);
+      }
+      int num_drops = this.rand.nextInt(4);
+      if (num_drops == 0) {
+         num_drops = this.rand.nextInt(3);
+      }
+
+      int fortune = damage_source.getLootingModifier();
+      if (fortune > 0) {
+         num_drops += this.rand.nextInt(fortune + 1);
+      }
+
+      if (num_drops > 0 && !recently_hit_by_player) {
+         num_drops -= this.rand.nextInt(num_drops + 1);
+      }
+
+      for (int i = 0; i < num_drops; ++i) {
+         this.dropItem(this.getDropItemId(), 1);
+      }
+   }
+
+   @Inject(method = "<init>", at = @At("RETURN"))
+   private void injectCtorModifyExplosion(CallbackInfo callbackInfo) {
+      if (Configs.wenscConfig.infernalCreeperBoost.ConfigValue) {
+         this.explosionRadius *= 3.125F;
+      }
+   }
+
+}

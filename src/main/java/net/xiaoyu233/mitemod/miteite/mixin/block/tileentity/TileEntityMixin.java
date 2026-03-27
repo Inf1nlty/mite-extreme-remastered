@@ -1,0 +1,29 @@
+package net.xiaoyu233.mitemod.miteite.mixin.block.tileentity;
+
+import net.minecraft.TileEntity;
+import net.xiaoyu233.mitemod.miteite.tileentity.TileEntityForgingTable;
+import net.xiaoyu233.mitemod.miteite.tileentity.TileEntityGemSetting;
+import net.xiaoyu233.mitemod.miteite.tileentity.TileEntityHeadStone;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(TileEntity.class)
+public class TileEntityMixin {
+   @Shadow
+   private static void addMapping(Class par0Class, String par1Str) {
+   }
+
+   @Inject(method = "<clinit>", at = @At(value = "RETURN"))
+   private static void registerForgingTable(CallbackInfo c) {
+      addMapping(TileEntityForgingTable.class, "ForgingTable");
+      addMapping(TileEntityGemSetting.class, "GemSetting");
+      addMapping(TileEntityHeadStone.class, "HeadStone");
+   }
+
+   public boolean isForbidenHopper() {
+      return false;
+   }
+}
